@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will you be my Valentine?</title>
+  <style>
+    :root{
+      --bg1:#fff1f7;
+      --bg2:#f3f7ff;
+      --ink:#2a2a2a;
+      --pink:#ff4fa6;
+      --pink2:#ff8cc8;
+      --shadow: 0 18px 50px rgba(0,0,0,.12);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 700px at 20% 20%, var(--bg2), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, #fff7cc, transparent 55%),
+        radial-gradient(900px 600px at 45% 85%, var(--bg1), transparent 60%),
+        linear-gradient(135deg, #ffffff, #fff6fb);
+      overflow:hidden;
+    }
+
+    .card{
+      width:min(920px, 92vw);
+      min-height:560px;
+      padding:28px;
+      border-radius:28px;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.7);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .sparkle{
+      position:absolute;
+      inset:-40px;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(255,79,166,.16), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(93,164,255,.14), transparent 45%),
+        radial-gradient(circle at 30% 85%, rgba(255,204,102,.14), transparent 45%);
+      pointer-events:none;
+      filter: blur(1px);
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:24px;
+      align-items:center;
+      height:100%;
+    }
+
+    @media (max-width: 820px){
+      .layout{ grid-template-columns: 1fr; }
+      .card{ min-height: 680px; }
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height:1.05;
+      letter-spacing: -.02em;
+    }
+
+    .subtitle{
+      margin: 8px 0 18px;
+      font-size: clamp(14px, 1.7vw, 18px);
+      opacity:.8;
+    }
+
+    .btnRow{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top: 10px;
+    }
+
+    button{
+      border:0;
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .yes{
+      background: linear-gradient(135deg, var(--pink), var(--pink2));
+      color:white;
+      box-shadow: 0 14px 28px rgba(255,79,166,.28);
+    }
+
+    .yes:hover{ transform: translateY(-2px) scale(1.02); filter:saturate(1.05); }
+    .yes:active{ transform: translateY(0) scale(.99); }
+
+    .no{
+      background: rgba(255,255,255,.85);
+      border: 2px solid rgba(42,42,42,.12);
+      color: #444;
+      box-shadow: 0 10px 24px rgba(0,0,0,.08);
+      position:absolute; /* We'll move it around */
+      left: 62%;
+      top: 65%;
+    }
+
+    .no:hover{ transform: translateY(-1px); }
+
+    .hint{
+      margin-top: 14px;
+      font-size: 14px;
+      opacity:.75;
+    }
+
+    /* Cute cat illustration */
+    .catWrap{
+      display:grid;
+      place-items:center;
+      position:relative;
+      min-height: 360px;
+    }
+
+    .bubble{
+      position:absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(0,0,0,.08);
+      padding: 12px 16px;
+      border-radius: 18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.08);
+      font-weight: 700;
+    }
+    .bubble:after{
+      content:"";
+      position:absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom:-10px;
+      width: 18px;
+      height: 18px;
+      background: rgba(255,255,255,.9);
+      border-left: 1px solid rgba(0,0,0,.08);
+      border-bottom: 1px solid rgba(0,0,0,.08);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .cat{
+      width: min(340px, 72vw);
+      aspect-ratio: 1/1;
+      filter: drop-shadow(0 18px 26px rgba(0,0,0,.14));
+      animation: floaty 2.6s ease-in-out infinite;
+    }
+
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0); }
+      50%{ transform: translateY(-8px); }
+    }
+
+    .wiggle{
+      transform-origin: 50% 80%;
+      animation: wiggle 1.2s ease-in-out infinite;
+    }
+
+    @keyframes wiggle{
+      0%,100%{ transform: rotate(-3deg); }
+      50%{ transform: rotate(3deg); }
+    }
+
+    /* Celebration overlay */
+    .overlay{
+      position:fixed;
+      inset:0;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,.40);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      padding: 18px;
+    }
+
+    .modal{
+      width: min(620px, 92vw);
+      border-radius: 26px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.7);
+      box-shadow: 0 30px 80px rgba(0,0,0,.25);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .modalTop{
+      padding: 18px 18px 0;
+    }
+
+    .modal h2{
+      margin: 0;
+      font-size: 26px;
+    }
+
+    .modal p{
+      margin: 8px 0 0;
+      opacity:.8;
+    }
+
+    .gifArea{
+      padding: 14px 18px 18px;
+      display:grid;
+      gap: 12px;
+      place-items:center;
+    }
+
+    .gifArea img{
+      width:min(420px, 100%);
+      border-radius: 18px;
+      border: 1px solid rgba(0,0,0,.10);
+      box-shadow: 0 14px 30px rgba(0,0,0,.14);
+    }
+
+    .danceFallback{
+      font-size: 46px;
+      line-height: 1;
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      justify-content:center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,79,166,.10);
+      border: 1px dashed rgba(255,79,166,.30);
+      animation: bop 600ms ease-in-out infinite;
+    }
+
+    @keyframes bop{
+      0%,100%{ transform: translateY(0) rotate(-1deg); }
+      50%{ transform: translateY(-4px) rotate(1deg); }
+    }
+
+    .close{
+      position:absolute;
+      right: 12px;
+      top: 12px;
+      background: rgba(0,0,0,.06);
+      color:#333;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor:pointer;
+    }
+    .close:hover{ filter: brightness(.98); }
+
+    /* Confetti canvas */
+    #confetti{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      display:none;
+    }
+
+    /* Keep the “No” button inside this playground */
+    .playground{
+      position: relative;
+      min-height: 180px;
+      margin-top: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(0,0,0,.06);
+      overflow:hidden;
+    }
+
+    .playgroundLabel{
+      position:absolute;
+      left: 14px;
+      top: 12px;
+      font-size: 13px;
+      opacity:.65;
+    }
+
+    .playgroundInner{
+      position:relative;
+      height: 180px;
+    }
+
+    .ghostNote{
+      position:absolute;
+      right: 14px;
+      bottom: 12px;
+      font-size: 12px;
+      opacity:.55;
+    }
+
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <main class="card" id="card">
+    <div class="sparkle"></div>
+
+    <div class="layout">
+      <section>
+        <h1>Will you be my Valentine? 💘</h1>
+        <div class="subtitle">A tiny kitty has something very important to ask you…</div>
+
+        <div class="playground" id="playground">
+<div class="playgroundInner" id="arena">
+            <button class="no" id="noBtn" aria-label="No">No 🙈</button>
+</div>
+        </div>
+
+        <div class="btnRow" style="margin-top:16px;">
+          <button class="yes" id="yesBtn">Yes! 💖</button>
+        </div>
+
+      </section>
+
+      <section class="catWrap">
+        <div class="bubble">P-please say yes? 🥺👉👈</div>
+
+        <!-- Cute inline SVG cat -->
+        <svg class="cat" viewBox="0 0 300 300" aria-label="Cute cat" role="img">
+          <defs>
+            <linearGradient id="fur" x1="0" x2="1">
+              <stop offset="0" stop-color="#ffd6e8" />
+              <stop offset="1" stop-color="#ffe9f4" />
+            </linearGradient>
+            <linearGradient id="ear" x1="0" x2="1">
+              <stop offset="0" stop-color="#ff9dc9" />
+              <stop offset="1" stop-color="#ffc1de" />
+            </linearGradient>
+          </defs>
+
+          <!-- Ears -->
+          <g class="wiggle">
+            <path d="M78 95 L40 50 L60 120 Z" fill="url(#fur)" stroke="rgba(0,0,0,.12)" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M222 95 L260 50 L240 120 Z" fill="url(#fur)" stroke="rgba(0,0,0,.12)" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M72 98 L50 66 L62 114 Z" fill="url(#ear)" opacity=".9"/>
+            <path d="M228 98 L250 66 L238 114 Z" fill="url(#ear)" opacity=".9"/>
+          </g>
+
+          <!-- Head -->
+          <ellipse cx="150" cy="165" rx="115" ry="105" fill="url(#fur)" stroke="rgba(0,0,0,.12)" stroke-width="5"/>
+
+          <!-- Cheeks blush -->
+          <ellipse cx="95" cy="200" rx="18" ry="10" fill="#ff87b9" opacity=".45"/>
+          <ellipse cx="205" cy="200" rx="18" ry="10" fill="#ff87b9" opacity=".45"/>
+
+          <!-- Eyes -->
+          <g>
+            <ellipse cx="110" cy="160" rx="16" ry="22" fill="#2a2a2a"/>
+            <ellipse cx="190" cy="160" rx="16" ry="22" fill="#2a2a2a"/>
+            <circle cx="104" cy="152" r="5" fill="#fff"/>
+            <circle cx="184" cy="152" r="5" fill="#fff"/>
+          </g>
+
+          <!-- Nose + mouth -->
+          <path d="M150 180 L140 190 Q150 198 160 190 Z" fill="#ff6aa8" opacity=".95"/>
+          <path d="M150 190 Q145 205 130 208" stroke="#2a2a2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M150 190 Q155 205 170 208" stroke="#2a2a2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+          <!-- Whiskers -->
+          <g stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" opacity=".55">
+            <path d="M72 182 L30 172" />
+            <path d="M72 194 L26 194" />
+            <path d="M72 206 L30 216" />
+            <path d="M228 182 L270 172" />
+            <path d="M228 194 L274 194" />
+            <path d="M228 206 L270 216" />
+          </g>
+
+          <!-- Tiny heart -->
+          <path d="M150 115
+                   c-10-16-35-10-35 10
+                   c0 20 35 35 35 35
+                   c0 0 35-15 35-35
+                   c0-20-25-26-35-10z"
+                fill="#ff4fa6" opacity=".9"/>
+        </svg>
+      </section>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="yayTitle">
+    <div class="modal">
+      <button class="close" id="closeModal" aria-label="Close">✕</button>
+      <div class="modalTop">
+        <h2 id="yayTitle">YAY!!! 💞</h2>
+        <p>You just made this kitty’s whole year 😸</p>
+      </div>
+      <div class="gifArea">
+        <!-- You can swap this GIF URL to any dancing cat/dog GIF you like -->
+        <img id="partyGif" alt="Dancing celebration" src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" />
+        <div class="danceFallback" aria-hidden="true">😺🕺✨💃🐶</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const arena = document.getElementById('arena');
+    const overlay = document.getElementById('overlay');
+    const closeModal = document.getElementById('closeModal');
+    const confettiCanvas = document.getElementById('confetti');
+
+    // ---- Make “No” button dodge your cursor ----
+    const DODGE_RADIUS = 110; // px: how close you can get before it runs away
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    function placeNoButton(x, y){
+      // Keep inside the arena with a margin
+      const rect = arena.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const margin = 10;
+      const maxX = rect.width - btnRect.width - margin;
+      const maxY = rect.height - btnRect.height - margin;
+
+      const clampedX = clamp(x, margin, maxX);
+      const clampedY = clamp(y, margin, maxY);
+
+      noBtn.style.left = clampedX + 'px';
+      noBtn.style.top  = clampedY + 'px';
+    }
+
+    function randomizeNoButton(){
+      const rect = arena.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const margin = 10;
+
+      const x = margin + Math.random() * (rect.width  - btnRect.width  - margin*2);
+      const y = margin + Math.random() * (rect.height - btnRect.height - margin*2);
+      placeNoButton(x, y);
+    }
+
+    // Move on pointer move inside the arena
+    arena.addEventListener('pointermove', (e) => {
+      const arenaRect = arena.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+
+      const btnCenterX = btnRect.left + btnRect.width / 2;
+      const btnCenterY = btnRect.top  + btnRect.height / 2;
+
+      const dx = mouseX - btnCenterX;
+      const dy = mouseY - btnCenterY;
+      const dist = Math.hypot(dx, dy);
+
+      if(dist < DODGE_RADIUS){
+        // Flee away from the cursor: pick a new position biased opposite the cursor
+        const awayX = btnCenterX - dx;
+        const awayY = btnCenterY - dy;
+
+        // Convert away point into arena-local coordinates
+        const targetX = (awayX - arenaRect.left) - btnRect.width / 2;
+        const targetY = (awayY - arenaRect.top)  - btnRect.height / 2;
+
+        // Add some randomness so it feels playful
+        const jitter = 40;
+        placeNoButton(
+          targetX + (Math.random()*2-1)*jitter,
+          targetY + (Math.random()*2-1)*jitter
+        );
+      }
+    }, { passive: true });
+
+    // On touch devices, also dodge on touchstart
+    noBtn.addEventListener('pointerdown', (e) => {
+      // If someone tries to tap it, it still runs away
+      e.preventDefault();
+      randomizeNoButton();
+    });
+
+    // Start at a nice random spot
+    requestAnimationFrame(randomizeNoButton);
+
+
+    // ---- YES => celebration modal + confetti ----
+    yesBtn.addEventListener('click', () => {
+      overlay.style.display = 'grid';
+      startConfetti(1600);
+    });
+
+    closeModal.addEventListener('click', () => {
+      overlay.style.display = 'none';
+      stopConfetti();
+    });
+
+    overlay.addEventListener('click', (e) => {
+      if(e.target === overlay){
+        overlay.style.display = 'none';
+        stopConfetti();
+      }
+    });
+
+    // Escape closes modal
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape'){
+        overlay.style.display = 'none';
+        stopConfetti();
+      }
+    });
+
+
+    // ---- Simple confetti (no libraries) ----
+    const ctx = confettiCanvas.getContext('2d');
+    let confetti = [];
+    let confettiRAF = null;
+    let confettiStopTimer = null;
+
+    function resizeCanvas(){
+      confettiCanvas.width = window.innerWidth * devicePixelRatio;
+      confettiCanvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function makePiece(){
+      const w = 6 + Math.random() * 10;
+      const h = 6 + Math.random() * 14;
+      return {
+        x: Math.random() * window.innerWidth,
+        y: -20 - Math.random() * 200,
+        vx: (Math.random() * 2 - 1) * 3,
+        vy: 2 + Math.random() * 5,
+        w, h,
+        r: Math.random() * Math.PI,
+        vr: (Math.random() * 2 - 1) * 0.12,
+        // Let browser choose colors (no explicit colors) by cycling hue via hsl
+        hue: Math.floor(Math.random() * 360)
+      };
+    }
+
+    function draw(){
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for(const p of confetti){
+        p.x += p.vx;
+        p.y += p.vy;
+        p.r += p.vr;
+
+        // Wrap around edges
+        if(p.x < -50) p.x = window.innerWidth + 50;
+        if(p.x > window.innerWidth + 50) p.x = -50;
+
+        // Recycle at bottom
+        if(p.y > window.innerHeight + 60){
+          p.y = -20;
+          p.x = Math.random() * window.innerWidth;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = `hsl(${p.hue} 90% 60%)`;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      }
+
+      confettiRAF = requestAnimationFrame(draw);
+    }
+
+    function startConfetti(durationMs = 1500){
+      resizeCanvas();
+      confettiCanvas.style.display = 'block';
+
+      // Generate pieces
+      confetti = Array.from({ length: 180 }, makePiece);
+
+      if(confettiRAF) cancelAnimationFrame(confettiRAF);
+      draw();
+
+      if(confettiStopTimer) clearTimeout(confettiStopTimer);
+      confettiStopTimer = setTimeout(() => {
+        // Let remaining pieces drift a bit, then stop
+        stopConfetti();
+      }, durationMs);
+    }
+
+    function stopConfetti(){
+      if(confettiStopTimer) clearTimeout(confettiStopTimer);
+      confettiStopTimer = null;
+      if(confettiRAF) cancelAnimationFrame(confettiRAF);
+      confettiRAF = null;
+      confetti = [];
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      confettiCanvas.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
